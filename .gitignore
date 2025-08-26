@@ -1,0 +1,45 @@
+# Binários compilados
+/bin/
+/*.exe
+/*.exe~
+/*.dll
+/*.so
+/*.dylib
+
+# Arquivos temporários do Go
+*.test
+*.out
+*.log
+
+# Cache do Go
+/go.sum
+/vendor/
+/pkg/
+/.tmp/
+
+# Configurações locais
+.env
+.env.local
+
+# IDEs e editores
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Docker
+*.pid
+docker-compose.override.yml
+
+# Logs e dumps
+*.log
+*.gz
+*.tgz
+*.zip
+
+# MacOS / Linux / Windows lixo
+.DS_Store
+Thumbs.db
+
+# Teste / debug output
+coverage.out

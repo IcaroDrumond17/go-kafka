@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Dashboard Metricas</title>
+
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap@4.4.1/dist/css/bootstrap.min.css"
+      integrity="sha384-Vkoo8x4CGsO3+Hhxv8T/Q5PaXtkKtu6ug5TOeNV6gBiFeWPGFN9MuhOf23Q9Ifjh"
+      crossorigin="anonymous"
+    />
+
+    <style>
+      body {
+        margin: 50px auto 0;
+        background-color: #a8a8a8;
+      }
+
+      .container .card {
+        border-radius: 8px;
+      }
+
+      .container .card {
+        padding: 1rem;
+      }
+
+      .table thead tr th {
+        vertical-align: middle;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="card">
+        <div class="card-body">
+          <h1 class="h1">Metricas do sistema</h1>
+          <p>
+            Visualização em tempo real do desempenho do seu sistema: CPU,
+            memória e uso de disco, diretamente do Kafka.
+          </p>
+          <hr />
+          <br />
+          <table class="table table-bordered table-striped table-hover" id="metricsTable">
+            <thead class="thead-dark">
+              <tr>
+                <th>Timestamp</th>
+                <th>CPU %</th>
+                <th>Memory Used / Total</th>
+                <th>Disk Used / Total</th>
+              </tr>
+            </thead>
+          </table>
+        </div>
+      </div>
+    </div>
+    <script>
+      const table = document.getElementById("metricsTable");
+      const tbody = document.createElement("tbody");
+
+      async function fetchMetrics() {
+        const res = await fetch("/metrics");
+        const data = await res.json();
+
+        // resetar tabela
+        while (table.rows.length > 1) table.deleteRow(1);
+
+        data.forEach((m) => {
+          const row = tbody.insertRow();
+          row.insertCell(0).innerText = m.timestamp;
+          row.insertCell(1).innerText = m.cpu_percent.toFixed(2);
+          row.insertCell(2).innerText = `${(
+            m.memory_used /
+            1024 /
+            1024
+          ).toFixed(2)} / ${(m.memory_total / 1024 / 1024).toFixed(2)} MB`;
+          row.insertCell(3).innerText = `${(
+            m.disk_used /
+            1024 /
+            1024 /
+            1024
+          ).toFixed(2)} / ${(m.disk_total / 1024 / 1024 / 1024).toFixed(2)} GB`;
+        });
+
+        table.appendChild(tbody);
+      }
+
+      // 2 segundos
+      setInterval(fetchMetrics, 2000);
+      fetchMetrics();
+    </script>
+    <script
+      src="https://code.jquery.com/jquery-3.4.1.slim.min.js"
+      integrity="sha384-J6qa4849blE2+poT4WnyKhv5vZF5SrPo0iEjwBvKU7imGFAV0wwj1yYfoRSJoZ+n"
+      crossorigin="anonymous"
+    ></script>
+    <script
+      src="https://cdn.jsdelivr.net/npm/popper.js@1.16.0/dist/umd/popper.min.js"
+      integrity="sha384-Q6E9RHvbIyZFJoft+2mJbHaEWldlvI9IOYy5n3zV9zzTtmI3UksdQRVvoxMfooAo"
+      crossorigin="anonymous"
+    ></script>
+    <script
+      src="https://cdn.jsdelivr.net/npm/bootstrap@4.4.1/dist/js/bootstrap.min.js"
+      integrity="sha384-wfSDF2E50Y2D1uUdj0O3uMBJnjuUD4Ih7YwaYd1iqfktj0Uod8GCExl3Og8ifwB6"
+      crossorigin="anonymous"
+    ></script>
+  </body>
+</html>
